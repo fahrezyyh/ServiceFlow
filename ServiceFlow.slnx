@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="backend/ServiceFlow.Domain/ServiceFlow.Domain.csproj" />
+  <Project Path="backend/ServiceFlow.Application/ServiceFlow.Application.csproj" />
+  <Project Path="backend/ServiceFlow.Infrastructure/ServiceFlow.Infrastructure.csproj" />
+  <Project Path="backend/ServiceFlow.Api/ServiceFlow.Api.csproj" />
+  <Project Path="tests/ServiceFlow.UnitTests/ServiceFlow.UnitTests.csproj" />
+  <Project Path="tests/ServiceFlow.IntegrationTests/ServiceFlow.IntegrationTests.csproj" />
+</Solution>

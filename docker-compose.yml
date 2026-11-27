@@ -1,0 +1,49 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:?Review and accept the SQL Server EULA first}
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set a strong local SQL password}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - serviceflow-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: backend/ServiceFlow.Api/Dockerfile
+    depends_on:
+      sql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      Database__Initialize: "true"
+      Sql__Host: sql
+      Sql__Password: ${MSSQL_SA_PASSWORD:?Set a strong local SQL password}
+      Sql__TrustServerCertificate: "true"
+      Jwt__Key: ${SERVICEFLOW_JWT_KEY:-}
+      Bootstrap__Email: ${SERVICEFLOW_ADMIN_EMAIL:-}
+      Bootstrap__Password: ${SERVICEFLOW_ADMIN_PASSWORD:-}
+      Bootstrap__Demo: ${SERVICEFLOW_DEMO:-false}
+      Bootstrap__DemoPassword: ${SERVICEFLOW_DEMO_PASSWORD:-}
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: frontend/serviceflow-web/Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:4200:8080"
+volumes:
+  serviceflow-sql:

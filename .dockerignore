@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.local
+ServiceFlow-Submission
+docs/screenshots
+docs/diagrams
+docs/portfolio
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+TestResults

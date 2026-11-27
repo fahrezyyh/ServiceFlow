@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../ServiceFlow.Domain/ServiceFlow.Domain.csproj" />
+  </ItemGroup>
+</Project>

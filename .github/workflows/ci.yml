@@ -1,0 +1,43 @@
+name: ServiceFlow CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/serviceflow-web/package-lock.json
+      - run: dotnet restore ServiceFlow.slnx
+      - run: dotnet build ServiceFlow.slnx --no-restore --configuration Release
+      - run: dotnet test tests/ServiceFlow.UnitTests --no-build --configuration Release
+      - working-directory: frontend/serviceflow-web
+        run: |
+          npm ci --no-fund
+          npm run build
+  sql-integration:
+    if: vars.SERVICEFLOW_ACCEPT_SQL_SERVER_EULA == 'Y'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/initialize-local.cjs --accept-sql-server-eula
+      - run: docker compose up -d --wait sql
+      - run: node scripts/local.cjs test --filter FullyQualifiedName~ServiceFlow.IntegrationTests
+      - if: always()
+        run: docker compose stop sql
